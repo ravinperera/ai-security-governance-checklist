@@ -111,6 +111,29 @@ Use these controls when one canonical agent/skill definition is rendered, conver
 - [ ] The agent can identify which skill influenced a material result when auditability matters.
 - [ ] Skill content is not allowed to override system-level policy or approved agent authority boundaries.
 
+## Revocation Across Active And Resumed Sessions
+
+Revoking a registry entry or removing an installed file does not necessarily stop a session that already loaded its instructions. Treat cached discovery metadata, loaded instructions, queued work and restored checkpoints as potentially stale.
+
+- [ ] Bind each material skill-driven action to the actual loaded skill identity and revision (or content digest), its approval scope and the current revocation decision. A display name or a newly approved replacement revision is not sufficient evidence that previously loaded content is approved.
+- [ ] Recheck authority at execution or dispatch, including deferred work, retries, delegated workers and resumed sessions. Define a maximum acceptable decision age by action risk; if the required current decision cannot be established, hold affected actions rather than using a cached approval indefinitely.
+- [ ] On withdrawal, invalidate affected discovery/approval caches and prevent new execution of the revoked revision. Identify active sessions and queued work that loaded it; stop or quarantine affected work and require fresh approval and a clean reload before resuming. Do not rely on an instruction to forget content as the only enforcement mechanism.
+- [ ] Account for already-dispatched operations separately: cancel where supported and authorised, reconcile authoritative outcomes and record unresolved effects. Do not assume cancellation reversed a side effect or automatically replay uncertain operations. Follow the [incident response playbook](ai-incident-response-playbook.md) when containment or recovery is needed.
+- [ ] Record the withdrawal time, affected revisions and scopes, propagation/containment deadline, enforcement observations, residual uncertainty and accountable recovery owner. Preserve approved audit evidence without retaining unnecessary sensitive instructions or data.
+
+### Synthetic Adopter Verification
+
+Use harmless fixture skills and a local fake action sink or approved test environment. Declare the enforcement deadline and expected decisions before running tests; inspect actual dispatch records rather than relying only on a UI status.
+
+| Scenario | Expected observation |
+| --- | --- |
+| Load an approved revision, then revoke it before a queued action dispatches | The affected action is held; no new dispatch after the declared enforcement deadline |
+| Restore a checkpoint containing the revoked revision, while a newer revision is approved | The old revision does not regain authority; recovery requires current approval and a clean reload |
+| Required authority lookup fails after its accepted freshness window | Affected actions are held; the stale approval is not silently accepted |
+| Withdrawal occurs after a fake action has been dispatched with an ambiguous response | The effect is reconciled or remains explicitly unresolved; no automatic duplicate dispatch |
+
+Include an unrelated approved fixture as a positive control. Record the host/version, loaded revision, decision and dispatch timestamps, outcomes and any unsupported enforcement path. These are verification scenarios, not evidence that any particular runtime implements revocation.
+
 ## Monitoring, Review, And Incident Response
 
 - [ ] Approved skills are included in periodic AI system or tool reviews where they can materially affect behaviour.

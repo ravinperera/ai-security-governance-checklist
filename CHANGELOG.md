@@ -6,6 +6,8 @@ All notable repository changes are recorded here. This project uses date-based e
 
 ### Added
 
+- Skill revocation controls for loaded revisions, queued actions, resumed sessions, stale approval decisions and in-flight reconciliation, with synthetic adopter verification scenarios.
+
 - Reusable telemetry collection approval record for versioned scope, boundaries, retention, withdrawal and verification evidence.
 - Source-attributed AI attack-path checks for artifact/publisher intake, synthetic poisoned-RAG validation and suspected unauthorised model-service usage triage.
 - Actual AI traffic-path coverage and adopter verification scenarios for route-level enforcement, scoped identities, failure handling and explicit observation limits.
