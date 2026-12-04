@@ -6,6 +6,8 @@ All notable repository changes are recorded here. This project uses date-based e
 
 ### Added
 
+- Protocol-adapter safety capability checks for effective model identity, unsupported mandatory verdicts, alternative evaluators and action-bound authorization, with synthetic adopter scenarios.
+
 - Skill revocation controls for loaded revisions, queued actions, resumed sessions, stale approval decisions and in-flight reconciliation, with synthetic adopter verification scenarios.
 
 - Reusable telemetry collection approval record for versioned scope, boundaries, retention, withdrawal and verification evidence.

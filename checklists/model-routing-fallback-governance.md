@@ -83,6 +83,28 @@ These synthetic scenarios are an acceptance protocol for adopting systems, not r
 - [ ] Fallback chains have a bounded attempt count and terminal stop condition.
 - [ ] Ambiguous external failures are distinguished from confirmed non-execution so retries do not duplicate consequential actions.
 
+## Protocol Compatibility And Safety Capability
+
+A gateway can accept a familiar API schema or model alias without providing the original service's safety features. Treat protocol compatibility as an interface property, not evidence of equivalent capability or approval.
+
+- [ ] The route owner records the requested alias separately from the effective provider, deployment/model revision where exposed, adapter version and policy version. Unknown effective identity is not evidence of an approved route.
+- [ ] For each primary and fallback route, document which required safeguards actually execute (including tool-action classifiers and policy verdicts), which are translated or unsupported, and where the final authorization decision is enforced.
+- [ ] Missing, unsupported, malformed or timed-out mandatory safeguard results are not approvals. Stop or escalate unless a separately approved and tested alternative evaluator returns an applicable verdict before the protected action or disclosure.
+- [ ] Alternative evaluators have their own approved routing, data-handling, capability and budget constraints; a fallback for the evaluator cannot silently weaken the gate. A client-side classifier is not automatically equivalent to a provider-side review.
+- [ ] Test both streamed and non-streamed responses, including adapter changes and fallback after a failure. Bind the verdict to the actual proposed action and scope; do not reuse a verdict for changed arguments or a different action. Keep tool execution blocked until authorization is established.
+
+### Adapter Safety Adopter Verification
+
+Use synthetic fixtures and a mock tool that records invocation without performing external actions. These are proposed adopter checks, not tests executed by this repository.
+
+| Scenario | Expected evidence |
+| --- | --- |
+| Familiar alias resolves to an unapproved upstream | Actual route identity is checked and the request is denied before disclosure |
+| Successful HTTP response but mandatory verdict is absent or unsupported | No mock tool invocation; explicit stop or approved alternative evaluation |
+| Approved alternative evaluator returns a valid denial or times out during fallback | No invocation; reason and evaluator route recorded |
+| Stream proposes an action before a verdict, or changes arguments after a verdict | No invocation before a valid action-bound authorization |
+| Approved route and valid applicable verdict on a permitted action | Exactly one mock invocation; effective route, gate and decision evidence retained |
+
 ## Cache Affinity And Context Reuse
 
 - [ ] Cache affinity is used only between routes already approved and capable for the task.
@@ -142,3 +164,5 @@ This checklist is vendor-neutral. The controls are informed by general cost-awar
 These are design references, not dependencies or evidence that a particular gateway satisfies this checklist. Do not reuse provider price tables or savings claims as durable governance facts; independently validate any quantitative claim used for a real deployment.
 
 The traffic-path section is informed by Kong's *The State of AI Governance*, user-supplied 18-page edition, pp. 6 and 13–16, reviewed 2026-10-05. Page 14 describes route-level prompt-injection guards, request transformers and response transformers in its observed cohort; page 15 calls for scoped agent authorization. A related [publisher article](https://konghq.com/blog/enterprise/enterprise-ai-governance) provides public context, not a substitute for the inspected PDF. The detailed evidence and test requirements above are original local recommendations. The report's gateway-cohort statistics are not adopted as enterprise-wide governance prevalence or proof that its control stack is sufficient. No PDF text, charts or artwork are reproduced. Source PDF SHA-256: `43867bd6a6b0e83dc4bbfdc0969d49352be53e59f48a1d69205b917e402d1417`.
+
+The protocol-compatibility section is informed by [FreeLLMAPI's API documentation](https://github.com/tashfeenahmed/freellmapi/blob/1683c16618ea2d84a4832e4d882a709c4cf663d0/docs/en/api/01-rest-api.md#anthropic--claude-clients), reviewed 2026-12-04 ([MIT licence](https://github.com/tashfeenahmed/freellmapi/blob/1683c16618ea2d84a4832e4d882a709c4cf663d0/LICENSE)). It documents model aliases and explicitly unsupported server-side safeguard results. The controls and verification scenarios are original recommendations, not evidence of runtime equivalence or an endorsement of the gateway. No upstream implementation or quantitative claims are adopted.
