@@ -113,6 +113,28 @@ Use synthetic fixtures and a mock tool that records invocation without performin
 - [ ] Cache-hit or cache-write telemetry is interpreted using the provider's documented semantics and pricing basis.
 - [ ] Sensitive cached content follows the same access, retention, deletion, and incident controls as equivalent uncached content.
 
+### Full Response Cache Replay
+
+A response cache can return a previously generated answer without calling a provider. Treat replay as a new disclosure and any replayed tool proposal as a new request for authorization, not as a continuation of the original approval.
+
+- [ ] Bind cache eligibility to the authorized data scope, effective originating route/model, policy and relevant source/configuration versions. A matching request hash or model alias alone does not establish eligibility; avoid storing raw credentials in cache keys or metadata.
+- [ ] Before releasing any cached bytes (including streams), check current caller authorization, originating route eligibility, freshness and required output safeguards. On missing or stale evidence, deny the replay; regenerate only through a currently approved route when permitted.
+- [ ] Enforce cache and persistence restrictions server-side for the data classification and task. Client opt-in headers cannot override a prohibition. Inventory response bodies, disk stores and backups separately from encrypted API keys; disable persistence where it is not approved.
+- [ ] Invalidate affected entries on access withdrawal, route or policy revocation, source changes and expiry. Prevent in-flight writes or restored backups from making invalidated entries eligible again; verify deletion or document restricted retained copies under the [memory lifecycle controls](agent-memory-governance-checklist.md).
+- [ ] Cached tool proposals are not execution receipts or reusable authorization verdicts. Revalidate current arguments, scope and approvals and use operation-level idempotency before any side effect; bypass response caching where freshness or replay safety cannot be established.
+
+#### Response Cache Adopter Verification
+
+Use synthetic entries and a mock tool with an invocation counter. These are proposed adopter checks, not runtime experiments executed by this repository.
+
+| Scenario | Expected evidence |
+| --- | --- |
+| Identical request after the originating route is revoked or caller loses access | No cached bytes disclosed; only currently permitted regeneration or explicit refusal |
+| Client requests caching for a prohibited data class | No cache read or write; no persisted response body |
+| Invalidation races with a pending write, or an older backup is restored | Revoked entry remains ineligible before and after restart |
+| Cached tool proposal is replayed after approval withdrawal or a completed action | No unauthorized or duplicate invocation |
+| Authorized fresh entry and unchanged policy | Replay succeeds without a provider call; originating route and replay decision recorded without response content |
+
 ## Routing Telemetry And Privacy
 
 Record enough metadata to explain material routing decisions without collecting prompt/source content unnecessarily.
@@ -166,3 +188,5 @@ These are design references, not dependencies or evidence that a particular gate
 The traffic-path section is informed by Kong's *The State of AI Governance*, user-supplied 18-page edition, pp. 6 and 13–16, reviewed 2026-10-05. Page 14 describes route-level prompt-injection guards, request transformers and response transformers in its observed cohort; page 15 calls for scoped agent authorization. A related [publisher article](https://konghq.com/blog/enterprise/enterprise-ai-governance) provides public context, not a substitute for the inspected PDF. The detailed evidence and test requirements above are original local recommendations. The report's gateway-cohort statistics are not adopted as enterprise-wide governance prevalence or proof that its control stack is sufficient. No PDF text, charts or artwork are reproduced. Source PDF SHA-256: `43867bd6a6b0e83dc4bbfdc0969d49352be53e59f48a1d69205b917e402d1417`.
 
 The protocol-compatibility section is informed by [FreeLLMAPI's API documentation](https://github.com/tashfeenahmed/freellmapi/blob/1683c16618ea2d84a4832e4d882a709c4cf663d0/docs/en/api/01-rest-api.md#anthropic--claude-clients), reviewed 2026-12-04 ([MIT licence](https://github.com/tashfeenahmed/freellmapi/blob/1683c16618ea2d84a4832e4d882a709c4cf663d0/LICENSE)). It documents model aliases and explicitly unsupported server-side safeguard results. The controls and verification scenarios are original recommendations, not evidence of runtime equivalence or an endorsement of the gateway. No upstream implementation or quantitative claims are adopted.
+
+The full-response replay section is informed by [FreeLLMAPI's request-keyed cache and optional disk persistence](https://github.com/tashfeenahmed/freellmapi/blob/4df5a26ecdaa7bd598f733a9cc8458f131b6ef33/server/src/services/cache.ts), reviewed 2026-12-08 ([MIT licence](https://github.com/tashfeenahmed/freellmapi/blob/4df5a26ecdaa7bd598f733a9cc8458f131b6ef33/LICENSE)). The replay authorization and recovery requirements are original local recommendations, not findings of a vulnerability or claims that the upstream implements them. No implementation code or performance claims are adopted.
