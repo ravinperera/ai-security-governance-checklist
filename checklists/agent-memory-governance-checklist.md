@@ -28,6 +28,28 @@ Persistent memory can improve continuity and reduce repeated retrieval, but it a
 - [ ] Integrity controls detect corrupted, partially written, or schema-invalid state before it is trusted.
 - [ ] High-impact decisions are verified against authoritative current sources rather than relying only on remembered or indexed state.
 
+## Embedding Compatibility And Index Migration
+
+A valid vector shape does not establish that distances or similarity scores remain meaningful. Treat an embedding-space change as a retrieval integrity change, even when the source documents and vector dimensions are unchanged.
+
+- [ ] Record a versioned embedding contract for each index generation: effective model and revision (where exposed), query/document encoder roles, preprocessing, output dimension, normalization and similarity metric. Bind both indexing and query routes to that contract; a mutable alias or matching dimension alone is insufficient.
+- [ ] Before admitting an embedding fallback, verify route authorization using the [routing governance checklist](model-routing-fallback-governance.md) and establish compatibility with the index contract using pinned configuration and representative retrieval fixtures. If compatibility or effective identity is unknown, stop vector retrieval or use an independently approved source/text retrieval path; do not silently mix spaces.
+- [ ] For incompatible changes, build a separate index generation from authorized sources. Verify source revision coverage, deletion/access restrictions, paired query/document encoders and retrieval quality against predefined acceptance criteria before cutover. Keep incomplete generations unavailable to ordinary queries.
+- [ ] Switch the query configuration and index generation together; pin each in-flight request to a consistent pair. Rollback uses a still-authorized, fresh compatible pair or stops vector retrieval. Restoring an older index must not restore revoked content or bypass current access checks.
+
+### Embedding Compatibility Adopter Verification
+
+Use a disposable synthetic corpus and mocked embedding routes. These are proposed acceptance scenarios, not runtime tests executed by this repository. Retain contract versions, effective route, index generation, expected versus observed retrieval and the decision to admit or reject.
+
+| Scenario | Expected evidence |
+| --- | --- |
+| Fallback returns the correct dimension but a different, unverified embedding model | No incompatible vector is inserted or compared; approved source retrieval or explicit stop |
+| Correct model but query/document encoder role or preprocessing changes | Contract mismatch is detected before retrieval or indexing |
+| New index is incomplete, or an old generation contains revoked content | No premature cutover or unauthorized rollback; in-flight requests use a consistent permitted pair |
+| Approved compatible fallback with representative fixtures passing | Retrieval meets the declared acceptance criteria, with effective route and index generation recorded |
+
+The compatibility principle is informed by [FreeLLMAPI's embedding routing documentation](https://github.com/tashfeenahmed/freellmapi/blob/1683c16618ea2d84a4832e4d882a709c4cf663d0/docs/en/api/01-rest-api.md#embeddings), reviewed 2026-12-09 ([MIT licence](https://github.com/tashfeenahmed/freellmapi/blob/1683c16618ea2d84a4832e4d882a709c4cf663d0/LICENSE)). The contract, migration and verification controls are original local recommendations; no upstream implementation or performance claims are adopted.
+
 ## Freshness And Invalidation
 
 - [ ] The system defines when memory, indexes, embeddings, or graph edges become stale.
