@@ -20,6 +20,24 @@ Persistent memory can improve continuity and reduce repeated retrieval, but it a
 - [ ] Service identities and users have least-privilege read, write, update, and deletion permissions.
 - [ ] Administrative or cross-project search access is restricted and auditable.
 
+### Structural Graph Traversal And Derived Results
+
+Filtering only the returned nodes is insufficient: a path between two permitted nodes may depend on a restricted intermediate node or edge. Apply the following controls to code graphs, dependency maps and other structural indexes that span access boundaries.
+
+- [ ] Enforce the current caller's scope on traversed nodes, edges and their supporting source records before traversal, ranking or aggregation, or use an equivalent authorized projection. Treat inferred or materialized relationships as derived data; require provenance sufficient to establish their permitted disclosure.
+- [ ] Re-evaluate derived relationships after source permission changes or revocation, including cached paths and summaries. If provenance or freshness is insufficient, exclude the affected relationships or fall back to independently authorized source retrieval.
+- [ ] Restrict path explanations, counts, rankings, existence indicators and diagnostics to authorized evidence; avoid exposing restricted identifiers or topology through partial results or fallback errors. Assess timing and other indirect disclosures where the threat model warrants it.
+
+#### Structural Graph Adopter Verification
+
+Use fictional nodes and edges in a disposable fixture. These are proposed adopter tests, not results from a deployed graph engine. Record the caller scope, source permissions, index generation and expected versus observed disclosure.
+
+| Scenario | Expected evidence |
+| --- | --- |
+| Permitted A reaches permitted B only through a restricted intermediate node or edge | B is not returned as reachable via that path; no restricted path or count is disclosed |
+| A previously permitted source is revoked, but a materialized A-to-B relationship remains | The derived relationship is excluded until its authorization and provenance are established |
+| A-to-C path has fully permitted supporting evidence | The permitted path is returned without requiring access to unrelated restricted nodes |
+
 ## Provenance And Integrity
 
 - [ ] Stored entries identify their source, owner or producing process, and creation/update time where practical.
