@@ -95,6 +95,15 @@ Use these controls when one canonical agent/skill definition is rendered, conver
 - [ ] Derived summaries or agent conclusions are distinguishable from raw evidence.
 - [ ] Re-running a workflow does not depend on undocumented local state or an unknown skill revision.
 
+### Authoritative Input Integrity And Derived Evidence
+
+- [ ] Give analysis skills read-only access to authoritative inputs wherever possible. Bind a run to an immutable version, snapshot or content digest as appropriate; write cleaning, annotation and transformation outputs separately rather than overwriting the original.
+- [ ] Material findings and citations resolve to the actual source revision and relevant record, page or other stable locator. Record the transformation and derived artifact identity when a finding depends on processed data; a citation to a mutable landing page alone is insufficient.
+- [ ] Detect input changes during or between runs and stop or explicitly rebaseline affected results. Never silently reuse evidence from a different source revision. Record any authorised correction as a new version with its reason and relationship to the previous version.
+- [ ] Apply approved retention, deletion and access restrictions to originals, derivatives and provenance records; immutability is not permission to retain data indefinitely. If evidence must be removed or becomes inaccessible, mark the affected findings as no longer independently reproducible where applicable.
+
+**Synthetic adopter verification (protocol, not an executed runtime test):** Use a fictional input file with a known digest, a separate output destination and a harmless transformation. Verify the original digest is unchanged, the derived artifact identifies the input version and transformation, and a finding resolves to the correct source record. Attempt an in-place edit through the skill's approved execution boundary and verify denial. Then substitute a different input version and verify that the earlier result is not silently treated as current. Record observed outcomes, unsupported controls and the responsible reviewer; do not use real research or customer data.
+
 ## Human Accountability And High-Stakes Use
 
 - [ ] Specialist skills assist qualified reviewers rather than replacing accountable clinical, regulatory, legal, safety, financial, or similarly high-impact decisions.
