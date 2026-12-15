@@ -6,6 +6,8 @@ All notable repository changes are recorded here. This project uses date-based e
 
 ### Added
 
+- Specialist skill controls for authoritative input integrity, derived evidence lineage and synthetic adopter verification.
+
 - Structural graph traversal authorization, derived relationship provenance, indirect disclosure controls and synthetic adopter verification scenarios.
 
 - Protocol-adapter safety capability checks for effective model identity, unsupported mandatory verdicts, alternative evaluators and action-bound authorization, with synthetic adopter scenarios.
