@@ -6,6 +6,8 @@ All notable repository changes are recorded here. This project uses date-based e
 
 ### Added
 
+- Local inference configuration controls for quantization and expert-routing changes behind stable model aliases, with synthetic adopter verification.
+
 - Specialist skill controls for authoritative input integrity, derived evidence lineage and synthetic adopter verification.
 
 - Structural graph traversal authorization, derived relationship provenance, indirect disclosure controls and synthetic adopter verification scenarios.

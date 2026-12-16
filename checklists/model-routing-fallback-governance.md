@@ -12,6 +12,19 @@ The goal is to keep optimisation inside an approved authorization boundary. A ch
 - [ ] Route approval records include the security/vendor review or policy basis for use.
 - [ ] Changes to provider terms, retention, hosting region, model family, or data-use policy trigger re-evaluation before the route remains eligible.
 
+### Local Inference Configuration
+
+For locally hosted models, distinguish provider/model selection from internal mixture-of-experts routing, which selects parts of one model during inference.
+
+- [ ] The technical owner records the effective model artifact/revision or digest, quantization, engine/backend version and material expert-routing, context and decoding settings. A stable model alias does not prove that the approved inference configuration is still running.
+- [ ] Changes that only place or prefetch the same weights and preserve expert selection are distinguished from quantization changes, pruning or cache-aware substitution of experts. Source inspection or a configuration label alone does not establish numerical or task-level equivalence.
+- [ ] Behaviour-changing variants remain disabled unless the approved policy permits that configuration and representative task-quality and safety checks pass. Memory pressure, latency targets and cache-hit improvements cannot silently authorise a different variant.
+- [ ] Startup, restart and fallback evidence identifies the configuration actually used. An unknown or unapproved configuration stops or escalates the affected task; retain the prior approved configuration and a tested rollback path.
+
+**Synthetic adopter verification — protocol, not executed tests:** Use a harmless fixed task set and record expected versus observed outcomes. Verify that a changed quantization or expert-routing policy is detected despite an unchanged model alias; that resource pressure cannot silently enable an unapproved variant; and that a variant which improves cache hits but fails required task/safety checks is rejected. Include the approved configuration as a positive control. Retain configuration identities, checks, reviewer and rollback evidence without unnecessary prompt content.
+
+For comparative performance evidence, use the companion [local inference measurement protocol](https://github.com/ravinperera/ai-token-efficiency-playbook/blob/685ad0f1d9434bd2bbedb47caa55e78289c410d2/benchmarks/local-inference-resource-efficiency.md); a benchmark result does not itself grant route approval.
+
 ## Effective Traffic-Path Coverage
 
 A permitted route and a deployed security component do not by themselves establish that a request passed through the intended controls. Apply the following checks at the actual enforcement points, whether these are gateways, application services or tool boundaries; a gateway is not a substitute for downstream authorization.
@@ -180,6 +193,8 @@ Retain evidence proportionate to risk, such as:
 - [ ] Tests confirm routing telemetry remains useful without requiring raw prompts or source content.
 
 ## Design References
+
+The local-inference configuration controls are informed by Colibri's [cache-aware expert-routing design](https://github.com/JustVugg/colibri/blob/3f367b9bd0b426db1856948c0df94219e1b1a0b7/docs/CACHE_ROUTE.md) and [opt-in implementation](https://github.com/JustVugg/colibri/blob/3f367b9bd0b426db1856948c0df94219e1b1a0b7/c/qwen36.c#L12719-L12726), reviewed 2026-12-16 ([Apache-2.0 licence](https://github.com/JustVugg/colibri/blob/3f367b9bd0b426db1856948c0df94219e1b1a0b7/LICENSE)). The source distinguishes prefetching unchanged expert choices from an optional policy that can substitute experts. These controls and adopter scenarios are original local recommendations; source inspection does not establish whole-engine equivalence, runtime security or performance. No upstream implementation or numerical savings claim is adopted.
 
 This checklist is vendor-neutral. The controls are informed by general cost-aware routing, caching, fallback, and observability patterns used in public AI gateways, including [OmniRoute](https://github.com/BunsDev/omniroute), and by the companion [AI Token Efficiency Playbook model-routing guidance](https://github.com/ravinperera/ai-token-efficiency-playbook/blob/main/guidelines/model-routing.md).
 
