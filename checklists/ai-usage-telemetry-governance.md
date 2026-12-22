@@ -20,6 +20,18 @@ The objective is to make optimisation measurable without creating a broader sens
 - [ ] Free-text telemetry fields are avoided or tightly constrained because they can accidentally capture sensitive content.
 - [ ] Debug/incident modes that collect richer evidence are time-bounded, explicitly approved, and separated from normal analytics.
 
+### Metric Exemplars And Trace Links
+
+An exemplar is an individual measurement attached to aggregate telemetry and may carry attributes or a link to the originating trace that ordinary metric labels omit. Aggregate label filtering alone is not an export boundary.
+
+- [ ] Minimise measurement attributes before recording; separately inventory exemplar attributes, trace/span identifiers and any linked diagnostic content against the approved collection and recipient scope.
+- [ ] Verify actual serialized payloads at each export boundary, including exemplars, retries and diagnostic modes. If exemplar filtering or destination authorization cannot be verified, disable exemplar export or block that route until reviewed.
+- [ ] Apply access restrictions to linked traces independently of metric dashboard permissions; a trace link is not an authorization grant. Review whether individual measurement values or timestamps undermine aggregate disclosure controls.
+
+**Synthetic adopter verification (not executed by this repository):** Record a fictional project marker on a measurement, remove it from aggregate labels, and inspect the exported metric and exemplar payloads. The marker must not reach an unapproved recipient through either path. With a metric-only test identity, verify that following a trace link cannot expose restricted diagnostics. Repeat after instrumentation or exporter changes.
+
+Design reference: [OpenTelemetry Metrics SDK specification](https://github.com/open-telemetry/opentelemetry-specification/blob/0600e6cfbf0b01174c853d478395bc1a099547fa/specification/metrics/sdk.md#exemplar), reviewed 2026-12-22 ([Apache-2.0 licence](https://github.com/open-telemetry/opentelemetry-specification/blob/0600e6cfbf0b01174c853d478395bc1a099547fa/LICENSE)). It documents exemplars retaining attributes excluded from metric streams; the approval and export checks above are local recommendations, not verified SDK behaviour in a deployed system.
+
 ## Separate, Versioned Collection Approval
 
 Permission to measure usage is not permission to export prompts, source code or conversations. Treat routine counters, diagnostic captures and transcript/content-sharing programmes as separate scopes. Apply the organisation's reviewed legal basis and policy; this checklist does not prescribe consent as the legal basis for every telemetry use.
