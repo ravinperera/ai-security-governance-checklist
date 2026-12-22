@@ -6,6 +6,8 @@ All notable repository changes are recorded here. This project uses date-based e
 
 ### Added
 
+- Metric exemplar and trace-link disclosure controls, including export-boundary and access verification with synthetic adopter evidence.
+
 - Specialist finding evidence states, independent confirmation, separate reporting eligibility and internal risk disposition, and synthetic adopter verification.
 
 - Local inference configuration controls for quantization and expert-routing changes behind stable model aliases, with synthetic adopter verification.
