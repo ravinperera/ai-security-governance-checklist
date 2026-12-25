@@ -6,6 +6,8 @@ All notable repository changes are recorded here. This project uses date-based e
 
 ### Added
 
+- Delayed memory write and restore-admission controls to prevent deleted or revoked source content from reappearing, with synthetic adopter verification.
+
 - Metric exemplar and trace-link disclosure controls, including export-boundary and access verification with synthetic adopter evidence.
 
 - Specialist finding evidence states, independent confirmation, separate reporting eligibility and internal risk disposition, and synthetic adopter verification.
