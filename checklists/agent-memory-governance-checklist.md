@@ -84,6 +84,18 @@ The compatibility principle is informed by [FreeLLMAPI's embedding routing docum
 - [ ] Backup and recovery processes do not unintentionally restore data that should remain deleted or revoked.
 - [ ] Exit procedures cover export, migration, and verified deletion when a memory provider or agent platform is retired.
 
+### Delayed Writes And Restore Admission
+
+Deletion propagation must also prevent old work from republishing data after invalidation, including asynchronous embeddings, graph edges, summaries, queued writes and restored checkpoints.
+
+- [ ] Bind derived writes to source identity, revision and a current invalidation generation (or equivalent fence). Atomically reject stale publication after deletion or access revocation; a check only when a worker starts is insufficient. Revalidate current permissions and source existence before admitting rebuilt data.
+- [ ] Define how far behind a worker, replica, replay or snapshot may be before its invalidation history is no longer reliable. Keep minimal invalidation evidence for the approved recovery horizon; if coverage cannot be established, quarantine the affected state and rebuild from currently authorized sources before serving it. Do not extend personal-data retention indefinitely merely to support old recovery points.
+- [ ] Verify that derived data and cached results remain unavailable during reconciliation, including after restart or failover. Track rejected stale writes and recovery admission decisions without retaining deleted payloads in diagnostics.
+
+Use synthetic adopter fixtures: start an index job, delete its source, then let the job finish (publication rejected); restore a snapshot older than the available invalidation history (not served until reconciled or rebuilt); and rebuild from a currently authorized, existing source (admit after verification). Record source and invalidation versions, expected and observed visibility, and recovery decisions. These are proposed tests, not executed runtime results.
+
+The bounded invalidation-history principle is informed by [Apache Kafka 4.2 log compaction design](https://kafka.apache.org/42/design/design/) (reviewed 2026-12-25; [Apache-2.0 licence](https://github.com/apache/kafka/blob/4.2.0/LICENSE)). These controls are original vendor-neutral recommendations, not a requirement to use Kafka or a claim that log compaction alone enforces deletion.
+
 ## Secrets And Sensitive Data
 
 - [ ] Secrets, credentials, tokens, private keys, and other prohibited data are filtered or rejected before persistence where practical.
