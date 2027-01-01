@@ -6,6 +6,8 @@ All notable repository changes are recorded here. This project uses date-based e
 
 ### Added
 
+- Skill discovery identity and scope-collision controls, including qualified selection and synthetic adopter verification.
+
 - Delayed memory write and restore-admission controls to prevent deleted or revoked source content from reappearing, with synthetic adopter verification.
 
 - Metric exemplar and trace-link disclosure controls, including export-boundary and access verification with synthetic adopter evidence.
