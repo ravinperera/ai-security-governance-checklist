@@ -129,6 +129,16 @@ Use these controls when one canonical agent/skill definition is rendered, conver
 - [ ] The agent can identify which skill influenced a material result when auditability matters.
 - [ ] Skill content is not allowed to override system-level policy or approved agent authority boundaries.
 
+### Same-Name Candidates And Scope Shadowing
+
+- [ ] Resolve a requested skill to its approved source, installation scope, canonical path or registry identity, and actual revision/digest before loading procedural instructions. A matching display name or description is a discovery hint, not identity or approval.
+- [ ] Detect collisions across enabled project, user, managed and plugin catalogues, including aliases and rendered copies. Apply documented host-specific precedence only among candidates approved for this task and scope; never let an unapproved candidate inherit trust because it shadows an approved name.
+- [ ] Require explicit qualified selection or hold affected work when identity remains ambiguous or the host cannot establish which content will load. Recheck the resolved identity after catalogue changes and before execution; do not silently fall back to another same-name candidate.
+
+**Synthetic adopter verification (protocol, not an executed runtime test):** Register two harmless same-name fixtures with distinct source identities and content markers, only one approved for the project. Verify the approved identity is selected before loading and the unapproved fixture is not loaded or invoked. Reverse catalogue order, then remove the approved candidate: the unapproved fixture must not become a fallback. Test an explicitly qualified approved selection as a positive control; record actual loaded identity, host/version and any unsupported enforcement path.
+
+The collision scenario is informed by [Codex issue #22626](https://github.com/openai/codex/issues/22626), reviewed 2027-01-01, in which a maintainer explains that discovered skills are not deduplicated. These controls are local recommendations, not a claim about every host's precedence rules.
+
 ## Revocation Across Active And Resumed Sessions
 
 Revoking a registry entry or removing an installed file does not necessarily stop a session that already loaded its instructions. Treat cached discovery metadata, loaded instructions, queued work and restored checkpoints as potentially stale.
